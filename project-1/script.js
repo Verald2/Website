@@ -1,4 +1,3 @@
-// --- 1. Tło z animowanymi gwiazdami i konstelacjami ---
 const canvas = document.getElementById('bg-canvas');
 const ctx = canvas.getContext('2d');
 
@@ -40,7 +39,6 @@ function drawStars() {
     ctx.fillStyle = 'rgba(220, 225, 255, 0.75)';
     ctx.fill();
 
-    // Linie konstelacji
     for (let j = i + 1; j < stars.length; j++) {
       const s2 = stars[j];
       const dx = s.x - s2.x;
@@ -63,7 +61,6 @@ function drawStars() {
 
 drawStars();
 
-// --- 2. Odliczanie do premiery ---
 const targetDate = new Date();
 targetDate.setDate(targetDate.getDate() + undefined);
 
@@ -93,7 +90,6 @@ function updateCountdown() {
 updateCountdown();
 setInterval(updateCountdown, 1000); 
 
-// --- 3. Obsługa formularza powiadomień ---
 const form = document.getElementById('notify-form');
 const emailInput = document.getElementById('email-input');
 const formMsg = document.getElementById('form-msg');
