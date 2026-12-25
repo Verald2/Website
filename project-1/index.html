@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coming Soon</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+
+  <main class="card">
+    <div class="avatar-wrapper">
+      <div class="avatar-ring"></div>
+      <div class="avatar">
+        <span class="avatar-icon">✦</span>
+      </div>
+    </div>
+
+    <h1 class="title">Coming Soon</h1>
+
+    <div class="countdown" id="countdown">
+      <div class="time-box">
+        <span id="days">00</span>
+        <small>Dni</small>
+      </div>
+      <div class="time-box">
+        <span id="hours">00</span>
+        <small>Godz</small>
+      </div>
+      <div class="time-box">
+        <span id="minutes">00</span>
+        <small>Min</small>
+      </div>
+      <div class="time-box">
+        <span id="seconds">00</span>
+        <small>Sek</small>
+      </div>
+    </div>
+
+    <form class="notify-form" id="notify-form">
+      <input
+        type="email"
+        id="email-input"
+        placeholder="Twój adres e-mail..."
+        required
+      />
+      <button type="submit">Powiadom mnie</button>
+    </form>
+    <p class="form-msg" id="form-msg"></p>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

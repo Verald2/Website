@@ -1,10 +1,13 @@
+// === LISTA UTWORÓW ===
 const TRACKS = [
-    { src: "./MUSIC/Deftones-Change.mp3", title: "Deftones - Change" },
+    { src: "./MUSIC/Deftones-Change.mp3", title: "Deftones - Change (In the House of Flies)" },
     { src: "./MUSIC/OXYGEN.mp3", title: "Porch Light - Oxygen" },
     { src: "./MUSIC/Soundgarden-Black_Hole_Sun.mp3", title: "Soundgarden - Black Hole Sun" },
     { src: "./MUSIC/VIOLENT_VIRA-I_Dont_Care.mp3", title: "VIOLENT VIRA - I Don't Care" },
+    { src: "./MUSIC/Pantera-This_Love.mp3", title: "Pantera - This Love" }
 ];
 
+// === FUNKCJE POMOCNICZE (tasowanie playlisty, format czasu, localStorage) ===
 const shuffleTracks = (list) => {
     const copy = [...list];
     for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -38,6 +41,7 @@ const writeStorage = (key, value) => {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
+    // === POBRANIE ELEMENTÓW DOM ===
     const entryGate = document.getElementById("entryGate");
     const entryBtn = document.getElementById("entryBtn");
     const mainContent = document.getElementById("mainContent");
@@ -60,21 +64,24 @@ document.addEventListener("DOMContentLoaded", () => {
     const durationTimeEl = document.getElementById("durationTime");
     const queueToggle = document.getElementById("queueToggle");
     const tracklistDrawer = document.getElementById("tracklistDrawer");
+    const projectsToggle = document.getElementById("projectsToggle");
+    const projectsDrawer = document.getElementById("projectsDrawer");
 
+    // === STAN ODTWARZACZA I USTAWIENIA ANIMACJI ===
     const playlist = shuffleTracks(TRACKS);
     let trackIndex = 0;
     let hasEntered = false;
     let isSeeking = false;
     let isAudioPlaying = false;
 
-    const MAX_SPIN_DEG_PER_SEC = 72; // 5s/rev at 100% volume (10s/rev at 50%)
+    const MAX_SPIN_DEG_PER_SEC = 72; // 5 s na obrót przy 100% głośności (10 s przy 50%)
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointerQuery = window.matchMedia("(pointer: fine)");
     let avatarAngle = 0;
     let spinRafId = null;
     let lastSpinTimestamp = 0;
 
-    // --- Audio-reactive energy (with safe fallback on file://) ---
+    // === ANALIZATOR AUDIO (reakcja tła i poświaty na muzykę, z fallbackiem dla file://) ===
     let audioCtx = null;
     let analyser = null;
     let frequencyData = null;
@@ -139,7 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return audioEnergy;
     };
 
-    // --- Interactive Starfield & Shooting Stars Canvas ---
+    // === ANIMOWANE TŁO: POLE GWIAZD I SPADAJĄCE GWIAZDY (CANVAS) ===
     const starCanvas = document.getElementById("starfieldCanvas");
     const starCtx = starCanvas?.getContext("2d");
     const STAR_COLORS = [
@@ -399,6 +406,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // === OBRACANIE AWATARA Z PRĘDKOŚCIĄ ZALEŻNĄ OD GŁOŚNOŚCI ===
     const getEffectiveVolume = () => (audio.muted ? 0 : audio.volume);
 
     const stopAvatarSpin = () => {
@@ -459,6 +467,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // === ZAPISANA GŁOŚNOŚĆ, UI ODTWARZACZA I GENEROWANIE TRACKLISTY ===
     const savedVolume = Number.parseFloat(readStorage("verald_volume", "0.7"));
     const initialVolume = Number.isFinite(savedVolume)
         ? Math.min(1, Math.max(0, savedVolume))
@@ -536,6 +545,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     };
 
+    // === ŁADOWANIE I ODTWARZANIE UTWORÓW ===
     const playAudio = () => {
         initAudioAnalyser();
         const playPromise = audio.play();
@@ -572,6 +582,7 @@ document.addEventListener("DOMContentLoaded", () => {
     audioTitle.textContent = playlist[0].title;
     renderTracklist();
 
+    // === EKRAN WEJŚCIOWY ("Click to enter...") ===
     const enterSite = () => {
         if (hasEntered) return;
         hasEntered = true;
@@ -592,6 +603,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    // === STEROWANIE ODTWARZACZEM (play/pause, prev/next, mute, głośność, seek) ===
     playPauseBtn.addEventListener("click", () => {
         if (!audio.src) {
             loadTrack(trackIndex, true);
@@ -651,6 +663,7 @@ document.addEventListener("DOMContentLoaded", () => {
         isSeeking = false;
     });
 
+    // === ROZWIJANA LISTA UTWORÓW I SEKCJA "OTHER PROJECTS" ===
     queueToggle.addEventListener("click", () => {
         const isOpen = !tracklistDrawer.hidden;
         tracklistDrawer.hidden = isOpen;
@@ -658,8 +671,22 @@ document.addEventListener("DOMContentLoaded", () => {
         queueToggle.setAttribute("aria-expanded", String(!isOpen));
     });
 
+    if (projectsToggle && projectsDrawer) {
+        projectsToggle.addEventListener("click", () => {
+            const isOpen = projectsDrawer.classList.toggle("is-open");
+            projectsToggle.classList.toggle("is-open", isOpen);
+            projectsToggle.setAttribute("aria-expanded", String(isOpen));
+            projectsDrawer.setAttribute("aria-hidden", String(!isOpen));
+            projectsDrawer.inert = !isOpen;
+        });
+    }
 
-    audio.addEventListener("play", () => updatePlaybackUI(true));
+
+    // === ZDARZENIA AUDIO (play, pause, metadane, postęp, koniec utworu) ===
+    audio.addEventListener("play", () => {
+        wasPausedByUnfocus = false;
+        updatePlaybackUI(true);
+    });
     audio.addEventListener("pause", () => updatePlaybackUI(false));
 
     audio.addEventListener("loadedmetadata", () => {
@@ -678,6 +705,34 @@ document.addEventListener("DOMContentLoaded", () => {
         loadTrack(trackIndex + 1, true);
     });
 
+    // === AUTOMATYCZNA PAUZA I WZNOWIENIE PRZY UTRACIE / ODZYSKANIU FOKUSU ===
+    let wasPausedByUnfocus = false;
+
+    const pauseAudioOnUnfocus = () => {
+        if (!audio.paused) {
+            wasPausedByUnfocus = true;
+            audio.pause();
+        }
+    };
+
+    const resumeAudioOnFocus = () => {
+        if (wasPausedByUnfocus && hasEntered && !document.hidden && document.hasFocus()) {
+            wasPausedByUnfocus = false;
+            playAudio();
+        }
+    };
+
+    window.addEventListener("blur", pauseAudioOnUnfocus);
+    window.addEventListener("focus", resumeAudioOnFocus);
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+            pauseAudioOnUnfocus();
+        } else {
+            resumeAudioOnFocus();
+        }
+    });
+
+    // === SKRÓT KLAWISZOWY (SPACJA = PLAY/PAUSE) ===
     document.addEventListener("keydown", (event) => {
         if (!hasEntered || event.code !== "Space") return;
         if (event.target !== document.body) return;
@@ -685,6 +740,7 @@ document.addEventListener("DOMContentLoaded", () => {
         playPauseBtn.click();
     });
 
+    // === EFEKT POŚWIATY PODĄŻAJĄCEJ ZA KURSOREM NA KARCIE ===
     if (profileCard && finePointerQuery.matches) {
         profileCard.addEventListener("pointermove", (event) => {
             const rect = profileCard.getBoundingClientRect();
