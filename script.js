@@ -1,4 +1,3 @@
-// === LISTA UTWORÓW ===
 const TRACKS = [
     { src: "./MUSIC/Deftones-Change.mp3", title: "Deftones - Change (In the House of Flies)" },
     { src: "./MUSIC/OXYGEN.mp3", title: "Porch Light - Oxygen" },
@@ -7,7 +6,6 @@ const TRACKS = [
     { src: "./MUSIC/Pantera-This_Love.mp3", title: "Pantera - This Love" }
 ];
 
-// === FUNKCJE POMOCNICZE (tasowanie playlisty, format czasu, localStorage) ===
 const shuffleTracks = (list) => {
     const copy = [...list];
     for (let i = copy.length - 1; i > 0; i -= 1) {
@@ -41,7 +39,6 @@ const writeStorage = (key, value) => {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-    // === POBRANIE ELEMENTÓW DOM ===
     const entryGate = document.getElementById("entryGate");
     const entryBtn = document.getElementById("entryBtn");
     const mainContent = document.getElementById("mainContent");
@@ -67,21 +64,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const projectsToggle = document.getElementById("projectsToggle");
     const projectsDrawer = document.getElementById("projectsDrawer");
 
-    // === STAN ODTWARZACZA I USTAWIENIA ANIMACJI ===
     const playlist = shuffleTracks(TRACKS);
     let trackIndex = 0;
     let hasEntered = false;
     let isSeeking = false;
     let isAudioPlaying = false;
 
-    const MAX_SPIN_DEG_PER_SEC = 72; // 5 s na obrót przy 100% głośności (10 s przy 50%)
+    const MAX_SPIN_DEG_PER_SEC = 72;
     const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointerQuery = window.matchMedia("(pointer: fine)");
     let avatarAngle = 0;
     let spinRafId = null;
     let lastSpinTimestamp = 0;
 
-    // === ANALIZATOR AUDIO (reakcja tła i poświaty na muzykę, z fallbackiem dla file://) ===
     let audioCtx = null;
     let analyser = null;
     let frequencyData = null;
@@ -145,8 +140,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.documentElement.style.setProperty("--audio-energy", audioEnergy.toFixed(3));
         return audioEnergy;
     };
-
-    // === ANIMOWANE TŁO: POLE GWIAZD I SPADAJĄCE GWIAZDY (CANVAS) ===
+        
     const starCanvas = document.getElementById("starfieldCanvas");
     const starCtx = starCanvas?.getContext("2d");
     const STAR_COLORS = [
@@ -406,7 +400,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // === OBRACANIE AWATARA Z PRĘDKOŚCIĄ ZALEŻNĄ OD GŁOŚNOŚCI ===
     const getEffectiveVolume = () => (audio.muted ? 0 : audio.volume);
 
     const stopAvatarSpin = () => {
@@ -467,7 +460,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // === ZAPISANA GŁOŚNOŚĆ, UI ODTWARZACZA I GENEROWANIE TRACKLISTY ===
     const savedVolume = Number.parseFloat(readStorage("verald_volume", "0.7"));
     const initialVolume = Number.isFinite(savedVolume)
         ? Math.min(1, Math.max(0, savedVolume))
@@ -545,7 +537,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     };
 
-    // === ŁADOWANIE I ODTWARZANIE UTWORÓW ===
     const playAudio = () => {
         initAudioAnalyser();
         const playPromise = audio.play();
@@ -582,7 +573,6 @@ document.addEventListener("DOMContentLoaded", () => {
     audioTitle.textContent = playlist[0].title;
     renderTracklist();
 
-    // === EKRAN WEJŚCIOWY ("Click to enter...") ===
     const enterSite = () => {
         if (hasEntered) return;
         hasEntered = true;
@@ -603,7 +593,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // === STEROWANIE ODTWARZACZEM (play/pause, prev/next, mute, głośność, seek) ===
     playPauseBtn.addEventListener("click", () => {
         if (!audio.src) {
             loadTrack(trackIndex, true);
@@ -663,7 +652,6 @@ document.addEventListener("DOMContentLoaded", () => {
         isSeeking = false;
     });
 
-    // === ROZWIJANA LISTA UTWORÓW I SEKCJA "OTHER PROJECTS" ===
     queueToggle.addEventListener("click", () => {
         const isOpen = !tracklistDrawer.hidden;
         tracklistDrawer.hidden = isOpen;
@@ -682,7 +670,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    // === ZDARZENIA AUDIO (play, pause, metadane, postęp, koniec utworu) ===
     audio.addEventListener("play", () => {
         wasPausedByUnfocus = false;
         updatePlaybackUI(true);
@@ -705,7 +692,6 @@ document.addEventListener("DOMContentLoaded", () => {
         loadTrack(trackIndex + 1, true);
     });
 
-    // === AUTOMATYCZNA PAUZA I WZNOWIENIE PRZY UTRACIE / ODZYSKANIU FOKUSU ===
     let wasPausedByUnfocus = false;
 
     const pauseAudioOnUnfocus = () => {
@@ -732,7 +718,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // === SKRÓT KLAWISZOWY (SPACJA = PLAY/PAUSE) ===
     document.addEventListener("keydown", (event) => {
         if (!hasEntered || event.code !== "Space") return;
         if (event.target !== document.body) return;
@@ -740,7 +725,6 @@ document.addEventListener("DOMContentLoaded", () => {
         playPauseBtn.click();
     });
 
-    // === EFEKT POŚWIATY PODĄŻAJĄCEJ ZA KURSOREM NA KARCIE ===
     if (profileCard && finePointerQuery.matches) {
         profileCard.addEventListener("pointermove", (event) => {
             const rect = profileCard.getBoundingClientRect();
