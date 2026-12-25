@@ -1,4 +1,3 @@
-/* === ZMIENNE KOLORYSTYCZNE I MOTYW === */
 :root {
     --bg-color: #05050a;
     --card-bg: linear-gradient(165deg, rgba(16, 17, 31, 0.72) 0%, rgba(7, 8, 16, 0.64) 100%);
@@ -17,7 +16,6 @@
     --audio-energy: 0;
 }
 
-/* === RESET I PODSTAWOWE STYLE STRONY === */
 * {
     margin: 0;
     padding: 0;
@@ -39,7 +37,6 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-/* === TŁO: GWIAZDY, MGŁAWICA, POŚWIATA, SIATKA === */
 .starfield-canvas {
     position: fixed;
     inset: 0;
@@ -117,7 +114,6 @@ body {
     }
 }
 
-/* === EKRAN WEJŚCIOWY (CLICK TO ENTER) === */
 .entry-gate {
     position: fixed;
     inset: 0;
@@ -274,7 +270,6 @@ body {
     color: var(--text-muted);
 }
 
-/* === GŁÓWNA KARTA PROFILU === */
 .content {
     position: relative;
     z-index: 1;
@@ -369,7 +364,6 @@ body {
     z-index: 1;
 }
 
-/* === PROFIL: AWATAR, ORBITY, NAZWA, BIO === */
 .profile-wrapper {
     margin-bottom: 26px;
 }
@@ -512,7 +506,6 @@ body {
     letter-spacing: 0.2px;
 }
 
-/* === PRZYCISKI LINKÓW (SOCIALE) === */
 .links-wrapper {
     display: flex;
     flex-direction: column;
@@ -551,7 +544,6 @@ body {
     pointer-events: none;
 }
 
-/* === KOLORY AKCENTÓW DLA POSZCZEGÓLNYCH PLATFORM === */
 .link-btn[data-brand="github"] {
     --brand-accent: rgba(226, 232, 240, 0.26);
     --brand-icon: #f8fafc;
@@ -582,7 +574,6 @@ body {
     --brand-icon: var(--accent-bright);
 }
 
-/* === ANIMACJA KOLEJNEGO POJAWIANIA SIĘ LINKÓW === */
 .content.is-visible .link-btn {
     animation: linkReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
@@ -659,7 +650,6 @@ body {
     outline-offset: 2px;
 }
 
-/* === ROZWIJANA SEKCJA "OTHER PROJECTS" === */
 .projects-wrapper {
     margin-bottom: 24px;
 }
@@ -809,7 +799,6 @@ body {
     transform: translate(2px, -2px);
 }
 
-/* === ODTWARZACZ MUZYKI === */
 .audio-wrapper {
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.015) 100%);
     border: 1px solid var(--card-border);
@@ -906,7 +895,6 @@ body {
     text-overflow: ellipsis;
 }
 
-/* === PASEK POSTĘPU I SUWAK GŁOŚNOŚCI === */
 .progress-row {
     display: flex;
     align-items: center;
@@ -982,7 +970,6 @@ body {
     box-shadow: 0 0 10px rgba(165, 180, 252, 0.75), 0 2px 6px rgba(0, 0, 0, 0.5);
 }
 
-/* === PRZYCISKI STEROWANIA (PLAY / PREV / NEXT / MUTE) === */
 .controls-row {
     display: flex;
     align-items: center;
@@ -1048,7 +1035,6 @@ body {
     transform: scale(0.95);
 }
 
-/* === ROZWIJANA LISTA UTWORÓW (TRACKLISTA) === */
 .tracklist-drawer {
     list-style: none;
     margin-top: 14px;
@@ -1107,7 +1093,6 @@ body {
     flex-shrink: 0;
 }
 
-/* === STOPKA === */
 .footer {
     margin-top: 26px;
     font-family: 'Space Mono', monospace;
@@ -1117,7 +1102,6 @@ body {
     text-transform: uppercase;
 }
 
-/* === RESPONSYWNOŚĆ (MAŁE EKRANY) === */
 @media (max-width: 400px) {
     .container {
         padding: 30px 18px 24px;
@@ -1128,7 +1112,6 @@ body {
     }
 }
 
-/* === OGRANICZENIE ANIMACJI (PREFERS-REDUCED-MOTION) === */
 @media (prefers-reduced-motion: reduce) {
     .bg-nebula,
     .bg-glow,
